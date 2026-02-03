@@ -1,0 +1,3381 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ad HC BOT - Free AI Healthcare Assistant for India | Ayushman Bharat, CGHS Info</title>
+    <meta name="description" content="Free AI chatbot for Indian healthcare schemes, benefits, eligibility, and policies. Get instant answers about Ayushman Bharat, CGHS, health insurance, and government health schemes." />
+    <meta name="keywords" content="Indian healthcare, Ayushman Bharat, CGHS, health insurance India, healthcare benefits, government health schemes, healthcare chatbot, India health assistant" />
+    <meta name="author" content="Ad HC BOT" />
+    <meta name="robots" content="index, follow" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://your-domain.com/" />
+    <meta property="og:title" content="Ad HC BOT - Free AI Healthcare Assistant for India" />
+    <meta property="og:description" content="Get instant answers about Indian healthcare schemes, eligibility, benefits, and policies. Free AI assistant for Ayushman Bharat, CGHS, and more." />
+    <meta property="og:image" content="https://your-domain.com/og-image.png" />
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://your-domain.com/" />
+    <meta property="twitter:title" content="Ad HC BOT - Free AI Healthcare Assistant for India" />
+    <meta property="twitter:description" content="Get instant answers about Indian healthcare schemes, eligibility, benefits, and policies." />
+    <meta property="twitter:image" content="https://your-domain.com/og-image.png" />
+    
+    <link rel="canonical" href="https://your-domain.com/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- MediaPipe for Face Detection -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary-blue: #2563eb;
+        --primary-green: #10b981;
+        --primary-teal: #14b8a6;
+        --bg-dark: #0f172a;
+        --bg-card: #1e293b;
+        --bg-chat: #0a0f1c;
+        --text-primary: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --border-color: #334155;
+        --user-bubble: #2563eb;
+        --bot-bubble: #1e293b;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6);
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+        background-attachment: fixed;
+        color: var(--text-primary);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        line-height: 1.6;
+      }
+
+      .app-container {
+        width: 100%;
+        max-width: 1000px;
+        height: 90vh;
+        max-height: 800px;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-card);
+        border-radius: 24px;
+        box-shadow: var(--shadow-xl), 0 0 0 1px rgba(255, 255, 255, 0.05);
+        overflow: hidden;
+        animation: fadeIn 0.4s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Header */
+      .header {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .logo {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, var(--primary-blue), var(--primary-teal));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: 700;
+        box-shadow: var(--shadow-md);
+      }
+
+      .header-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .title {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .badge {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 10px;
+        background: linear-gradient(135deg, var(--primary-green), var(--primary-teal));
+        color: #0f172a;
+        border-radius: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .subtitle {
+        font-size: 13px;
+        color: var(--text-secondary);
+        font-weight: 400;
+      }
+
+      .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--text-secondary);
+        padding: 6px 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 20px;
+        border: 1px solid var(--border-color);
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .history-btn {
+        padding: 6px 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        color: var(--text-secondary);
+        font-size: 11px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .history-btn:hover {
+        background: rgba(37, 99, 235, 0.2);
+        border-color: var(--primary-blue);
+        color: var(--text-primary);
+      }
+
+      .history-count {
+        background: var(--primary-green);
+        color: #0f172a;
+        border-radius: 10px;
+        padding: 2px 6px;
+        font-weight: 600;
+        font-size: 10px;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--primary-green);
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      /* Chat Area */
+      .chat-container {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px;
+        background: var(--bg-chat);
+        background-image: 
+          radial-gradient(circle at 20% 30%, rgba(37, 99, 235, 0.1) 0%, transparent 50%),
+          radial-gradient(circle at 80% 70%, rgba(16, 185, 129, 0.1) 0%, transparent 50%);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .chat-container::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .chat-container::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .chat-container::-webkit-scrollbar-thumb {
+        background: var(--border-color);
+        border-radius: 4px;
+      }
+
+      .chat-container::-webkit-scrollbar-thumb:hover {
+        background: #475569;
+      }
+
+      .welcome-message {
+        text-align: center;
+        padding: 40px 20px;
+        max-width: 600px;
+        margin: 0 auto;
+        animation: fadeIn 0.6s ease-out;
+      }
+
+      .welcome-icon {
+        font-size: 64px;
+        margin-bottom: 16px;
+      }
+
+      .welcome-title {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 12px;
+        background: linear-gradient(135deg, var(--primary-blue), var(--primary-teal));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .welcome-text {
+        font-size: 15px;
+        color: var(--text-secondary);
+        margin-bottom: 24px;
+        line-height: 1.7;
+      }
+
+      .quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      .quick-btn {
+        padding: 10px 18px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        color: var(--text-primary);
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-weight: 500;
+      }
+
+      .quick-btn:hover {
+        background: rgba(37, 99, 235, 0.2);
+        border-color: var(--primary-blue);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+
+      /* Message Bubbles */
+      .message {
+        display: flex;
+        gap: 12px;
+        animation: slideIn 0.3s ease-out;
+        max-width: 85%;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .message.user {
+        margin-left: auto;
+        flex-direction: row-reverse;
+      }
+
+      .message-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 16px;
+      }
+
+      .message.user .message-avatar {
+        background: linear-gradient(135deg, var(--primary-blue), var(--primary-teal));
+        color: white;
+      }
+
+      .message.bot .message-avatar {
+        background: linear-gradient(135deg, #475569, #334155);
+        color: var(--text-primary);
+      }
+
+      .message-content {
+        flex: 1;
+        padding: 14px 18px;
+        border-radius: 18px;
+        line-height: 1.6;
+        font-size: 14.5px;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        box-shadow: var(--shadow-md);
+      }
+
+      .message.user .message-content {
+        background: linear-gradient(135deg, var(--primary-blue), #3b82f6);
+        color: white;
+        border-bottom-right-radius: 4px;
+      }
+
+      .message.bot .message-content {
+        background: var(--bot-bubble);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+        border-bottom-left-radius: 4px;
+      }
+
+      /* Typing Indicator */
+      .typing-indicator {
+        display: flex;
+        gap: 12px;
+        padding: 14px 18px;
+        background: var(--bot-bubble);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        border-bottom-left-radius: 4px;
+        max-width: 85px;
+        box-shadow: var(--shadow-md);
+      }
+
+      .typing-dot {
+        width: 8px;
+        height: 8px;
+        background: var(--text-secondary);
+        border-radius: 50%;
+        animation: typing 1.4s infinite;
+      }
+
+      .typing-dot:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .typing-dot:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes typing {
+        0%, 60%, 100% {
+          transform: translateY(0);
+          opacity: 0.7;
+        }
+        30% {
+          transform: translateY(-10px);
+          opacity: 1;
+        }
+      }
+
+      /* Input Area */
+      .input-container {
+        padding: 20px 24px;
+        background: linear-gradient(to top, #1e293b 0%, #0f172a 100%);
+        border-top: 1px solid var(--border-color);
+        flex-shrink: 0;
+      }
+
+      .input-wrapper {
+        display: flex;
+        gap: 12px;
+        align-items: flex-end;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 12px 16px;
+        transition: all 0.2s ease;
+      }
+
+      .input-wrapper:focus-within {
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      textarea {
+        flex: 1;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: var(--text-primary);
+        font-size: 14.5px;
+        font-family: inherit;
+        resize: none;
+        max-height: 120px;
+        line-height: 1.5;
+      }
+
+      textarea::placeholder {
+        color: var(--text-secondary);
+      }
+
+      .send-button {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        border: none;
+        background: linear-gradient(135deg, var(--primary-blue), var(--primary-teal));
+        color: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+        box-shadow: var(--shadow-md);
+      }
+
+      .send-button:hover:not(:disabled) {
+        transform: scale(1.05);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .send-button:active:not(:disabled) {
+        transform: scale(0.95);
+      }
+
+      .send-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .app-container {
+          height: 100vh;
+          max-height: none;
+          border-radius: 0;
+        }
+
+        body {
+          padding: 0;
+        }
+
+        .header {
+          padding: 16px;
+        }
+
+        .title {
+          font-size: 18px;
+        }
+
+        .logo {
+          width: 40px;
+          height: 40px;
+          font-size: 20px;
+        }
+
+        .chat-container {
+          padding: 16px;
+        }
+
+        .message {
+          max-width: 90%;
+        }
+
+        .welcome-title {
+          font-size: 24px;
+        }
+
+        .input-container {
+          padding: 16px;
+        }
+      }
+
+      /* Error Message */
+      .error-message {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #fca5a5;
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-size: 13px;
+        margin: 8px 0;
+      }
+
+      /* Accessibility Controls */
+      .accessibility-panel {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .accessibility-btn {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: none;
+        background: linear-gradient(135deg, var(--primary-blue), var(--primary-teal));
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--shadow-lg);
+        transition: all 0.2s ease;
+        position: relative;
+      }
+
+      .accessibility-btn:hover {
+        transform: scale(1.1);
+        box-shadow: var(--shadow-xl);
+      }
+
+      .accessibility-btn.active {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        animation: pulse-ring 1.5s infinite;
+      }
+
+      @keyframes pulse-ring {
+        0% {
+          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+        }
+        70% {
+          box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+        }
+      }
+
+      .voice-controls {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-left: 8px;
+      }
+
+      .voice-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-primary);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        transition: all 0.2s ease;
+      }
+
+      .voice-btn:hover {
+        background: rgba(37, 99, 235, 0.2);
+        border-color: var(--primary-blue);
+      }
+
+      .voice-btn.active {
+        background: linear-gradient(135deg, var(--primary-green), var(--primary-teal));
+        border-color: var(--primary-green);
+        color: white;
+        animation: pulse-ring 1.5s infinite;
+      }
+
+      .voice-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .voice-status {
+        font-size: 11px;
+        color: var(--text-secondary);
+        margin-top: 4px;
+        text-align: center;
+        min-height: 14px;
+      }
+
+      .voice-status.listening {
+        color: var(--primary-green);
+        font-weight: 600;
+      }
+
+      .voice-status.speaking {
+        color: var(--primary-blue);
+        font-weight: 600;
+      }
+
+      /* Keyboard Navigation */
+      *:focus-visible {
+        outline: 2px solid var(--primary-blue);
+        outline-offset: 2px;
+      }
+
+      .skip-link {
+        position: absolute;
+        top: -40px;
+        left: 0;
+        background: var(--primary-blue);
+        color: white;
+        padding: 8px 16px;
+        text-decoration: none;
+        border-radius: 4px;
+        z-index: 100;
+      }
+
+      .skip-link:focus {
+        top: 0;
+      }
+
+      /* Screen Reader Only */
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border-width: 0;
+      }
+
+      /* High Contrast Mode Support */
+      @media (prefers-contrast: high) {
+        :root {
+          --border-color: #ffffff;
+          --text-secondary: #ffffff;
+        }
+      }
+
+      /* Reduced Motion Support */
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .accessibility-panel {
+          top: 10px;
+          right: 10px;
+        }
+
+        .accessibility-btn {
+          width: 44px;
+          height: 44px;
+          font-size: 18px;
+        }
+      }
+
+      /* Eye Control / Face Control Styles */
+      .eye-control-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.95);
+        z-index: 10000;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+      }
+
+      .eye-control-overlay.active {
+        display: flex;
+      }
+
+      .camera-preview {
+        width: 400px;
+        height: 300px;
+        border: 3px solid var(--primary-blue);
+        border-radius: 12px;
+        margin-bottom: 20px;
+        position: relative;
+        background: #000;
+        box-shadow: 0 0 20px rgba(37, 99, 235, 0.5);
+      }
+
+      .camera-preview video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 10px;
+      }
+
+      .camera-preview canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 10px;
+      }
+
+      .camera-preview.active {
+        border-color: var(--primary-green);
+        box-shadow: 0 0 30px rgba(16, 185, 129, 0.7);
+      }
+
+      .face-status {
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 18px;
+      }
+
+      .face-status.detected {
+        color: var(--primary-green);
+      }
+
+      .face-status.not-detected {
+        color: #ef4444;
+      }
+
+      .virtual-keyboard {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 8px;
+        max-width: 900px;
+        width: 100%;
+        padding: 20px;
+        background: rgba(30, 41, 59, 0.95);
+        border-radius: 16px;
+        border: 2px solid var(--border-color);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        z-index: 100;
+        position: relative;
+      }
+
+      .virtual-keyboard.show {
+        display: grid !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+
+      .keyboard-row {
+        display: contents;
+      }
+
+      .virtual-key {
+        padding: 16px 12px;
+        background: var(--bg-card);
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-align: center;
+        position: relative;
+        min-height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .virtual-key:hover {
+        background: rgba(37, 99, 235, 0.3);
+        border-color: var(--primary-blue);
+      }
+
+      .virtual-key.dwell-selecting {
+        background: rgba(239, 68, 68, 0.5);
+        border-color: #ef4444;
+        animation: dwell-pulse 1s infinite;
+        transform: scale(1.05);
+        box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+      }
+
+      .virtual-key.gaze-highlighted {
+        background: rgba(37, 99, 235, 0.4);
+        border-color: var(--primary-blue);
+        transform: scale(1.08);
+        box-shadow: 0 0 20px rgba(37, 99, 235, 0.8);
+        z-index: 10;
+      }
+
+      .virtual-key.active-letter {
+        background: rgba(255, 255, 255, 0.9);
+        border-color: #ffffff;
+        color: #1e293b;
+        transform: scale(1.1);
+        box-shadow: 0 0 25px rgba(255, 255, 255, 0.9);
+        z-index: 15;
+        animation: active-letter-pulse 1s infinite;
+      }
+
+      @keyframes active-letter-pulse {
+        0%, 100% {
+          box-shadow: 0 0 25px rgba(255, 255, 255, 0.9);
+        }
+        50% {
+          box-shadow: 0 0 35px rgba(255, 255, 255, 1);
+        }
+      }
+
+      .keyboard-selection-menu {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        padding: 40px;
+      }
+
+      .keyboard-selection-btn {
+        padding: 30px 60px;
+        background: rgba(51, 51, 51, 0.9);
+        color: white;
+        border-radius: 12px;
+        font-size: 24px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 3px solid transparent;
+      }
+
+      .keyboard-selection-btn:hover {
+        background: rgba(37, 99, 235, 0.8);
+        border-color: var(--primary-blue);
+        transform: scale(1.05);
+      }
+
+      .virtual-key.blink-confirmed {
+        background: var(--primary-green);
+        border-color: var(--primary-green);
+        transform: scale(1.15);
+        box-shadow: 0 0 25px rgba(16, 185, 129, 1);
+        animation: blink-confirm 0.3s ease-out;
+      }
+
+      @keyframes blink-confirm {
+        0% {
+          transform: scale(1.15);
+        }
+        50% {
+          transform: scale(1.25);
+        }
+        100% {
+          transform: scale(1.15);
+        }
+      }
+
+      .virtual-key.dwell-selected {
+        background: var(--primary-green);
+        border-color: var(--primary-green);
+        transform: scale(1.1);
+      }
+
+      @keyframes dwell-pulse {
+        0%, 100% {
+          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+        }
+        50% {
+          box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+        }
+      }
+
+      .dwell-progress {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        height: 4px;
+        background: var(--primary-green);
+        transition: width 0.1s linear;
+        border-radius: 0 0 8px 8px;
+      }
+
+      .eye-control-controls {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .eye-control-btn {
+        padding: 12px 24px;
+        background: linear-gradient(135deg, var(--primary-blue), var(--primary-teal));
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .eye-control-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .eye-control-btn.danger {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+      }
+
+      .calibration-instructions {
+        text-align: center;
+        max-width: 600px;
+        margin: 0 auto 30px;
+        padding: 20px;
+        background: rgba(30, 41, 59, 0.5);
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+      }
+
+      .calibration-step {
+        margin: 10px 0;
+        font-size: 16px;
+      }
+
+      .calibration-dot {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        background: var(--primary-green);
+        border-radius: 50%;
+        border: 3px solid white;
+        transform: translate(-50%, -50%);
+        animation: calibration-pulse 1s infinite;
+      }
+
+      @keyframes calibration-pulse {
+        0%, 100% {
+          transform: translate(-50%, -50%) scale(1);
+        }
+        50% {
+          transform: translate(-50%, -50%) scale(1.2);
+        }
+      }
+
+      .gaze-indicator {
+        position: fixed;
+        width: 30px;
+        height: 30px;
+        background: radial-gradient(circle, var(--primary-blue), transparent);
+        border: 3px solid white;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 10001;
+        transform: translate(-50%, -50%);
+        display: none;
+        box-shadow: 0 0 20px rgba(37, 99, 235, 0.8);
+        animation: gaze-pulse 1.5s infinite;
+      }
+
+      @keyframes gaze-pulse {
+        0%, 100% {
+          transform: translate(-50%, -50%) scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: translate(-50%, -50%) scale(1.2);
+          opacity: 0.8;
+        }
+      }
+
+      .gaze-indicator.active {
+        display: block;
+      }
+
+      .blink-indicator {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(16, 185, 129, 0.9);
+        color: white;
+        padding: 20px 40px;
+        border-radius: 12px;
+        font-size: 24px;
+        font-weight: 700;
+        z-index: 10002;
+        display: none;
+        box-shadow: 0 0 30px rgba(16, 185, 129, 1);
+        animation: blink-flash 0.5s ease-out;
+      }
+
+      @keyframes blink-flash {
+        0% {
+          transform: translate(-50%, -50%) scale(0.8);
+          opacity: 0;
+        }
+        50% {
+          transform: translate(-50%, -50%) scale(1.1);
+          opacity: 1;
+        }
+        100% {
+          transform: translate(-50%, -50%) scale(1);
+          opacity: 0.9;
+        }
+      }
+
+      .blink-indicator.active {
+        display: block;
+      }
+
+      .settings-panel {
+        background: rgba(30, 41, 59, 0.9);
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        max-width: 600px;
+        width: 100%;
+      }
+
+      .setting-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 15px 0;
+      }
+
+      .setting-label {
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+
+      .setting-input {
+        padding: 8px 12px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        color: var(--text-primary);
+        width: 100px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div class="app-container" role="application" aria-label="Ad HC BOT Healthcare Assistant">
+      <!-- Header -->
+      <div class="header">
+        <div class="header-left">
+          <div class="logo">HC</div>
+          <div class="header-text">
+            <div class="title">
+              Ad HC BOT
+              <span class="badge">India</span>
+            </div>
+            <div class="subtitle">Your trusted healthcare assistant for Indian schemes & benefits</div>
+          </div>
+        </div>
+        <div class="header-right">
+          <button class="history-btn" id="clearHistoryBtn" title="Clear chat history" aria-label="Clear chat history">
+            🗑️ Clear
+            <span class="history-count" id="historyCount" aria-label="Number of questions asked">0</span>
+          </button>
+          <div class="status-indicator" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="status">Online</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Area -->
+      <div class="chat-container" id="chatContainer" role="log" aria-label="Chat conversation" aria-live="polite" aria-atomic="false">
+        <div class="welcome-message" id="welcomeMessage">
+          <div class="welcome-icon">🏥</div>
+          <div class="welcome-title">Welcome to Ad HC BOT</div>
+          <div class="welcome-text">
+            I'm here to help you understand Indian healthcare schemes, eligibility criteria, discounts, and policies.
+            <br />Ask me anything about Ayushman Bharat, CGHS, state schemes, insurance coverage, and more!
+          </div>
+          <div class="quick-actions">
+            <button 
+              class="quick-btn" 
+              onclick="askQuick('What is Ayushman Bharat Yojana?')"
+              title="Ask about Ayushman Bharat Yojana"
+              aria-label="Ask about Ayushman Bharat Yojana"
+            >
+              Ayushman Bharat
+            </button>
+            <button 
+              class="quick-btn" 
+              onclick="askQuick('Who is eligible for CGHS benefits?')"
+              title="Ask about CGHS eligibility"
+              aria-label="Ask about CGHS eligibility"
+            >
+              CGHS Eligibility
+            </button>
+            <button 
+              class="quick-btn" 
+              onclick="askQuick('What health benefits do senior citizens get?')"
+              title="Ask about senior citizen health benefits"
+              aria-label="Ask about senior citizen health benefits"
+            >
+              Senior Benefits
+            </button>
+            <button 
+              class="quick-btn" 
+              onclick="askQuick('How to apply for government health insurance?')"
+              title="Ask how to apply for government health insurance"
+              aria-label="Ask how to apply for government health insurance"
+            >
+              How to Apply
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input Area -->
+      <div class="input-container" id="main-content">
+        <form id="chatForm" class="input-wrapper" role="form" aria-label="Chat input form">
+          <textarea
+            id="messageInput"
+            rows="1"
+            placeholder="Ask about healthcare schemes, eligibility, discounts, policies... (Press Ctrl+Space for voice input)"
+            autocomplete="off"
+            aria-label="Type your healthcare question here"
+            aria-describedby="voice-status"
+          ></textarea>
+          <div class="voice-controls">
+            <button
+              type="button"
+              class="voice-btn"
+              id="voiceInputBtn"
+              title="Voice Input - Click to speak (Ctrl+Space)"
+              aria-label="Start voice input"
+            >
+              🎤
+            </button>
+            <button
+              type="button"
+              class="voice-btn"
+              id="voiceOutputBtn"
+              title="Voice Output - Toggle text-to-speech (Ctrl+V)"
+              aria-label="Toggle text-to-speech"
+            >
+              🔊
+            </button>
+          </div>
+          <button type="submit" class="send-button" id="sendButton" title="Send (Enter)" aria-label="Send message">
+            ➤
+          </button>
+        </form>
+        <div id="voice-status" class="voice-status" aria-live="polite" aria-atomic="true"></div>
+      </div>
+    </div>
+
+    <!-- Accessibility Panel -->
+    <div class="accessibility-panel" role="toolbar" aria-label="Accessibility controls">
+      <button
+        class="accessibility-btn"
+        id="eyeControlBtn"
+        title="Eye/Face Control - For users who can only see (Press Ctrl+E or Cmd+E)"
+        aria-label="Start eye and face control mode"
+      >
+        👁️
+      </button>
+      <button
+        class="accessibility-btn"
+        id="accessibilityToggle"
+        title="Accessibility Help (Press '?' key)"
+        aria-label="Toggle accessibility help"
+      >
+        ♿
+      </button>
+    </div>
+
+    <!-- Eye Control Overlay -->
+    <div class="eye-control-overlay" id="eyeControlOverlay">
+      <div class="calibration-instructions" id="calibrationInstructions">
+        <h2 style="margin-bottom: 20px; font-size: 24px;">Eye/Face Control Setup</h2>
+        <div class="calibration-step">1. Position your face in the center of the camera</div>
+        <div class="calibration-step">2. Look directly at the camera</div>
+        <div class="calibration-step">3. Keep your face still for calibration</div>
+        <div class="calibration-step">4. Click "Start Calibration" when ready</div>
+      </div>
+
+      <div class="camera-preview" id="cameraPreview" style="display: none;">
+        <video id="videoElement" autoplay></video>
+        <canvas id="faceCanvas"></canvas>
+        <div style="position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.7); padding: 5px 10px; border-radius: 6px; font-size: 12px; color: white;">
+          👁️ Look at keys | 👀 Blink to select
+        </div>
+      </div>
+
+      <div class="face-status" id="faceStatus">Position your face in front of the camera</div>
+
+      <div class="settings-panel" id="settingsPanel" style="display: none;">
+        <h3 style="margin-bottom: 15px; font-size: 18px;">Settings</h3>
+        <div class="setting-item">
+          <label for="dwellTimeInput" class="setting-label">Dwell Time (seconds):</label>
+          <input 
+            type="number" 
+            class="setting-input" 
+            id="dwellTimeInput" 
+            value="2" 
+            min="1" 
+            max="5" 
+            step="0.5"
+            title="Dwell time in seconds - how long to look at a key before selecting"
+            aria-label="Dwell time in seconds"
+          >
+        </div>
+        <div class="setting-item">
+          <label for="sensitivityInput" class="setting-label">Sensitivity:</label>
+          <input 
+            type="range" 
+            class="setting-input" 
+            id="sensitivityInput" 
+            value="50" 
+            min="1" 
+            max="100" 
+            style="width: 150px;"
+            title="Gaze tracking sensitivity - adjust if gaze is too sensitive or not sensitive enough"
+            aria-label="Gaze tracking sensitivity"
+          >
+        </div>
+        <div class="setting-item" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color); flex-direction: column; align-items: flex-start;">
+          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; width: 100%;">
+            <input 
+              type="checkbox" 
+              id="gazeControlledModeToggle"
+              style="width: 20px; height: 20px; cursor: pointer;"
+            />
+            <span class="setting-label">Gaze-Controlled Mode (from GitHub repo)</span>
+          </label>
+          <p style="font-size: 12px; color: var(--text-secondary); margin-top: 8px; margin-left: 30px;">
+            Keys cycle automatically. Look LEFT/RIGHT to select keyboard, then blink to select highlighted key.
+          </p>
+        </div>
+      </div>
+
+      <div class="virtual-keyboard" id="virtualKeyboard" style="display: none; visibility: hidden;">
+        <!-- Keyboard will be generated by JavaScript -->
+        <div style="grid-column: 1 / -1; text-align: center; color: var(--text-secondary); padding: 20px; font-size: 14px;">
+          Virtual keyboard will appear here when eye control starts...
+        </div>
+      </div>
+
+      <div class="eye-control-controls">
+        <button class="eye-control-btn" id="startCalibrationBtn">Start Calibration</button>
+        <button class="eye-control-btn" id="startEyeControlBtn" style="display: none;">Start Eye Control</button>
+        <button class="eye-control-btn" id="stopEyeControlBtn" style="display: none;">Stop Eye Control</button>
+        <button class="eye-control-btn danger" id="closeEyeControlBtn">Close</button>
+      </div>
+    </div>
+
+    <!-- Gaze Indicator -->
+    <div class="gaze-indicator" id="gazeIndicator"></div>
+    
+    <!-- Blink Confirmation Indicator -->
+    <div class="blink-indicator" id="blinkIndicator">✓ Key Selected!</div>
+
+    <script>
+      const chatContainer = document.getElementById('chatContainer');
+      const messageInput = document.getElementById('messageInput');
+      const chatForm = document.getElementById('chatForm');
+      const sendButton = document.getElementById('sendButton');
+      const statusEl = document.getElementById('status');
+      const welcomeMessage = document.getElementById('welcomeMessage');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+      const historyCount = document.getElementById('historyCount');
+
+      const STORAGE_KEY = 'ad_hc_bot_history';
+      const ACCESSIBILITY_KEY = 'ad_hc_bot_accessibility';
+      let isLoading = false;
+      let chatHistory = [];
+      
+      // Accessibility Features
+      let recognition = null;
+      let wakeWordRecognition = null;
+      let synthesis = window.speechSynthesis;
+      let isListening = false;
+      let isWakeWordListening = false;
+      let isVoiceOutputEnabled = localStorage.getItem(ACCESSIBILITY_KEY + '_voiceOutput') === 'true';
+      let currentUtterance = null;
+
+      // Initialize Speech Recognition (if available)
+      function initSpeechRecognition() {
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+          const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+          recognition = new SpeechRecognition();
+          recognition.continuous = false;
+          recognition.interimResults = false;
+          recognition.lang = 'en-IN'; // Indian English
+
+          recognition.onstart = () => {
+            isListening = true;
+            voiceInputBtn.classList.add('active');
+            updateVoiceStatus('Listening... Speak now', 'listening');
+            statusEl.textContent = 'Listening...';
+          };
+
+          recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript.trim().toLowerCase();
+            
+            // Check for voice output commands first
+            if (transcript.includes('enable voice output') || 
+                transcript.includes('turn on voice output') ||
+                transcript.includes('start voice output') ||
+                transcript.includes('voice output on')) {
+              if (!isVoiceOutputEnabled) {
+                voiceOutputBtn.click();
+                updateVoiceStatus('Voice output enabled', 'listening');
+                setTimeout(() => {
+                  updateVoiceStatus('', '');
+                }, 2000);
+              }
+              return;
+            }
+            
+            if (transcript.includes('disable voice output') || 
+                transcript.includes('turn off voice output') ||
+                transcript.includes('stop voice output') ||
+                transcript.includes('voice output off')) {
+              if (isVoiceOutputEnabled) {
+                voiceOutputBtn.click();
+                updateVoiceStatus('Voice output disabled', 'listening');
+                setTimeout(() => {
+                  updateVoiceStatus('', '');
+                }, 2000);
+              }
+              return;
+            }
+            
+            if (transcript.includes('stop speaking') || 
+                transcript.includes('stop talking') ||
+                transcript.includes('pause speaking') ||
+                transcript.includes('silence')) {
+              stopSpeaking();
+              updateVoiceStatus('Stopped speaking', 'listening');
+              setTimeout(() => {
+                updateVoiceStatus('', '');
+              }, 2000);
+              return;
+            }
+            
+            // Speak aloud command - read the last bot message
+            if (transcript.includes('speak aloud') || 
+                transcript.includes('read aloud') ||
+                transcript.includes('read it') ||
+                transcript.includes('say it') ||
+                transcript.includes('speak it')) {
+              const lastBotMessage = chatContainer.querySelector('.message.bot:last-child .message-content');
+              if (lastBotMessage) {
+                speakText(lastBotMessage.textContent);
+                updateVoiceStatus('Reading last message...', 'listening');
+                setTimeout(() => {
+                  updateVoiceStatus('', '');
+                }, 2000);
+              } else {
+                updateVoiceStatus('No message to read', 'listening');
+                setTimeout(() => {
+                  updateVoiceStatus('', '');
+                }, 2000);
+              }
+              return;
+            }
+            
+            // If not a command, treat as regular input
+            messageInput.value = transcript;
+            updateVoiceStatus('Processing...', 'listening');
+            
+            // Auto-submit after a short delay
+            setTimeout(() => {
+              chatForm.dispatchEvent(new Event('submit'));
+            }, 500);
+          };
+
+          recognition.onerror = (event) => {
+            console.error('Speech recognition error:', event.error);
+            updateVoiceStatus('Voice input error. Please try again.', '');
+            if (event.error === 'no-speech') {
+              updateVoiceStatus('No speech detected. Try again.', '');
+            }
+          };
+
+          recognition.onend = () => {
+            isListening = false;
+            voiceInputBtn.classList.remove('active');
+            updateVoiceStatus('', '');
+            statusEl.textContent = 'Online';
+            
+            // Restart wake word listening after voice input ends
+            if (isWakeWordListening && wakeWordRecognition) {
+              setTimeout(() => {
+                startWakeWordListening();
+              }, 500);
+            }
+          };
+          
+          // Initialize wake word recognition (after main recognition is set up)
+          // Small delay to ensure main recognition is ready
+          setTimeout(() => {
+            console.log('Initializing wake word recognition...');
+            initWakeWordRecognition();
+            console.log('Wake word recognition initialization complete');
+          }, 500);
+        } else {
+          console.warn('Speech Recognition not supported');
+          voiceInputBtn.disabled = true;
+          voiceInputBtn.title = 'Voice input not supported in your browser';
+        }
+      }
+
+      // Initialize wake word recognition ("hey hc")
+      function initWakeWordRecognition() {
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+          try {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            wakeWordRecognition = new SpeechRecognition();
+            wakeWordRecognition.continuous = true;
+            wakeWordRecognition.interimResults = true;
+            wakeWordRecognition.lang = 'en-IN';
+
+            wakeWordRecognition.onresult = (event) => {
+              let transcript = '';
+              // Process all results (both final and interim) - check from resultIndex
+              for (let i = event.resultIndex; i < event.results.length; i++) {
+                const result = event.results[i];
+                if (result && result[0] && result[0].transcript) {
+                  transcript += result[0].transcript.toLowerCase().trim() + ' ';
+                }
+              }
+              
+              // Also check all results for better detection
+              for (let i = 0; i < event.results.length; i++) {
+                const result = event.results[i];
+                if (result && result[0] && result[0].transcript) {
+                  const text = result[0].transcript.toLowerCase().trim();
+                  if (!transcript.includes(text)) {
+                    transcript += text + ' ';
+                  }
+                }
+              }
+              
+              // Clean transcript - remove extra spaces
+              transcript = transcript.trim().replace(/\s+/g, ' ');
+              
+              // Debug: log transcript for troubleshooting (only if contains potential wake word)
+              if (transcript.length > 0 && (transcript.includes('hey') || transcript.includes('hc'))) {
+                console.log('🔍 Wake word transcript:', transcript);
+              }
+              
+              // Check for wake word variations: "hey hc", "hey h c", "hey healthcare", "hey hc bot"
+              const wakeWords = [
+                'hey hc', 
+                'hey h c', 
+                'hey healthcare', 
+                'hey hc bot', 
+                'hey h c bot',
+                'hey h c',
+                'hey hc',
+                'hey h.c',
+                'hey h c bot'
+              ];
+              
+              // More flexible matching - check if any wake word is in transcript
+              const detected = wakeWords.some(word => {
+                const normalizedWord = word.toLowerCase().trim();
+                // Check multiple ways
+                return transcript.includes(normalizedWord) || 
+                       transcript.startsWith(normalizedWord) ||
+                       transcript.endsWith(normalizedWord) ||
+                       transcript.indexOf(normalizedWord) >= 0;
+              });
+              
+              // Debug detection
+              if (detected) {
+                console.log('✅ Wake word MATCHED in transcript:', transcript);
+              }
+              
+              if (detected && !isListening && recognition) {
+                console.log('✅ Wake word detected! Transcript:', transcript);
+                console.log('Stopping wake word and starting voice input...');
+                
+                // Stop wake word first
+                try {
+                  stopWakeWordListening();
+                } catch (e) {
+                  console.warn('Error stopping wake word:', e);
+                }
+                
+                updateVoiceStatus('Wake word detected! Listening...', 'listening');
+                
+                // Small delay then start voice input
+                setTimeout(() => {
+                  if (recognition && !isListening) {
+                    try {
+                      console.log('Starting voice recognition...');
+                      recognition.start();
+                      console.log('Voice recognition started successfully');
+                    } catch (err) {
+                      console.error('Error starting recognition after wake word:', err);
+                      updateVoiceStatus('Error: ' + (err.message || 'Could not start voice input'), '');
+                      // Restart wake word if recognition fails
+                      setTimeout(() => {
+                        if (!isListening && !isWakeWordListening) {
+                          console.log('Restarting wake word after error...');
+                          isWakeWordListening = false; // Ensure flag is reset
+                          startWakeWordListening();
+                        }
+                      }, 2000);
+                    }
+                  } else {
+                    console.warn('Recognition not available or already listening');
+                    // Restart wake word
+                    setTimeout(() => {
+                      if (!isListening && !isWakeWordListening) {
+                        isWakeWordListening = false; // Ensure flag is reset
+                        startWakeWordListening();
+                      }
+                    }, 1000);
+                  }
+                }, 500); // Increased delay for better reliability
+              }
+            };
+
+            wakeWordRecognition.onerror = (event) => {
+              // Silently handle errors for wake word (don't spam user)
+              const error = event.error;
+              
+              // Ignore common non-critical errors
+              if (error !== 'no-speech' && error !== 'aborted' && error !== 'not-allowed') {
+                console.warn('Wake word recognition error:', error);
+              }
+              
+              // Restart if not manually stopped and not a permission error
+              if (isWakeWordListening && error !== 'aborted' && error !== 'not-allowed') {
+                setTimeout(() => {
+                  if (isWakeWordListening) {
+                    try {
+                      startWakeWordListening();
+                    } catch (err) {
+                      console.warn('Could not restart wake word:', err);
+                    }
+                  }
+                }, 1000);
+              } else if (error === 'not-allowed') {
+                console.warn('Microphone permission denied for wake word');
+                updateVoiceStatus('Microphone permission needed for wake word', '');
+              }
+            };
+
+            wakeWordRecognition.onend = () => {
+              // Auto-restart if still enabled
+              if (isWakeWordListening) {
+                setTimeout(() => {
+                  if (isWakeWordListening) {
+                    try {
+                      startWakeWordListening();
+                    } catch (err) {
+                      // Ignore restart errors
+                      console.warn('Wake word restart error:', err);
+                    }
+                  }
+                }, 500);
+              }
+            };
+            
+            console.log('Wake word recognition initialized successfully');
+          } catch (error) {
+            console.error('Error initializing wake word recognition:', error);
+            wakeWordRecognition = null;
+          }
+        } else {
+          console.warn('Speech Recognition not available for wake word');
+        }
+      }
+
+      // Start wake word listening
+      function startWakeWordListening() {
+        if (!wakeWordRecognition) {
+          console.warn('Wake word recognition not initialized');
+          return false;
+        }
+        
+        if (isWakeWordListening) {
+          console.log('Wake word already listening');
+          return true;
+        }
+        
+        if (isListening) {
+          console.log('Voice input already active, wake word will start after');
+          return false;
+        }
+        
+        try {
+          isWakeWordListening = true;
+          wakeWordRecognition.start();
+          console.log('✅ Wake word listening started. Say "hey hc" to activate.');
+          updateVoiceStatus('Wake word active - Say "hey hc"', 'listening');
+          return true;
+        } catch (error) {
+          isWakeWordListening = false;
+          const errorMsg = error.message || error.toString();
+          
+          // Ignore "already started" errors
+          if (errorMsg.includes('already started') || errorMsg.includes('started')) {
+            console.log('Wake word already started');
+            isWakeWordListening = true;
+            return true;
+          }
+          
+          // Handle permission errors
+          if (errorMsg.includes('not-allowed') || errorMsg.includes('permission')) {
+            console.warn('Microphone permission needed for wake word');
+            updateVoiceStatus('Microphone permission needed - Click microphone button', '');
+            return false;
+          }
+          
+          console.error('Error starting wake word:', error);
+          return false;
+        }
+      }
+
+      // Stop wake word listening
+      function stopWakeWordListening() {
+        if (wakeWordRecognition && isWakeWordListening) {
+          try {
+            isWakeWordListening = false;
+            wakeWordRecognition.stop();
+            updateVoiceStatus('', '');
+          } catch (error) {
+            console.error('Error stopping wake word:', error);
+          }
+        }
+      }
+
+      // Voice Input Button
+      const voiceInputBtn = document.getElementById('voiceInputBtn');
+      voiceInputBtn.addEventListener('click', () => {
+        if (!recognition) {
+          alert('Voice input is not supported in your browser. Please use Chrome or Edge.');
+          return;
+        }
+        if (isListening) {
+          recognition.stop();
+          // Restart wake word if it was enabled
+          if (isWakeWordListening) {
+            setTimeout(() => startWakeWordListening(), 500);
+          }
+        } else {
+          // Stop wake word while actively listening
+          stopWakeWordListening();
+          recognition.start();
+        }
+      });
+
+      // Voice Output Button
+      const voiceOutputBtn = document.getElementById('voiceOutputBtn');
+      voiceOutputBtn.addEventListener('click', () => {
+        isVoiceOutputEnabled = !isVoiceOutputEnabled;
+        localStorage.setItem(ACCESSIBILITY_KEY + '_voiceOutput', isVoiceOutputEnabled);
+        voiceOutputBtn.classList.toggle('active', isVoiceOutputEnabled);
+        if (isVoiceOutputEnabled) {
+          voiceOutputBtn.title = 'Voice output enabled - Click to disable';
+          // Read last bot message if available
+          const lastBotMessage = chatContainer.querySelector('.message.bot:last-child .message-content');
+          if (lastBotMessage) {
+            speakText(lastBotMessage.textContent);
+          }
+        } else {
+          voiceOutputBtn.title = 'Voice output disabled - Click to enable';
+          stopSpeaking();
+        }
+      });
+
+      // Initialize voice output state
+      if (isVoiceOutputEnabled) {
+        voiceOutputBtn.classList.add('active');
+      }
+
+      // Text-to-Speech Function
+      function speakText(text) {
+        if (!isVoiceOutputEnabled || !synthesis) return;
+        
+        stopSpeaking(); // Stop any current speech
+        
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-IN';
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+
+        utterance.onstart = () => {
+          updateVoiceStatus('Speaking...', 'speaking');
+          voiceOutputBtn.classList.add('active');
+        };
+
+        utterance.onend = () => {
+          updateVoiceStatus('', '');
+          voiceOutputBtn.classList.remove('active');
+          // Restart wake word after speaking ends
+          if (wakeWordRecognition && !isListening) {
+            setTimeout(() => {
+              // Reset flag to ensure restart works
+              if (!isWakeWordListening) {
+                startWakeWordListening();
+              }
+            }, 500);
+          }
+        };
+
+        utterance.onerror = (event) => {
+          console.error('Speech synthesis error:', event);
+          updateVoiceStatus('', '');
+        };
+
+        currentUtterance = utterance;
+        synthesis.speak(utterance);
+      }
+
+      function stopSpeaking() {
+        if (synthesis.speaking) {
+          synthesis.cancel();
+        }
+        currentUtterance = null;
+      }
+
+      function updateVoiceStatus(text, className) {
+        const statusEl = document.getElementById('voice-status');
+        statusEl.textContent = text;
+        statusEl.className = 'voice-status ' + className;
+      }
+
+      // Keyboard Shortcuts
+      document.addEventListener('keydown', (e) => {
+        // Voice input: Ctrl+Space or Cmd+Space
+        if ((e.ctrlKey || e.metaKey) && e.key === ' ') {
+          e.preventDefault();
+          if (recognition && !isLoading) {
+            voiceInputBtn.click();
+          }
+        }
+        
+        // Voice output toggle: Ctrl+V or Cmd+V (when not in input field)
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'v' || e.key === 'V') && 
+            document.activeElement !== messageInput && !e.shiftKey) {
+          e.preventDefault();
+          voiceOutputBtn.click();
+        }
+        
+        // Stop speaking: Escape
+        if (e.key === 'Escape') {
+          if (synthesis.speaking) {
+            stopSpeaking();
+            e.preventDefault();
+          }
+        }
+
+        // Accessibility help: ?
+        if (e.key === '?' && !e.ctrlKey && !e.metaKey) {
+          showAccessibilityHelp();
+        }
+
+        // Focus input: /
+        if (e.key === '/' && document.activeElement !== messageInput) {
+          e.preventDefault();
+          messageInput.focus();
+        }
+      });
+
+      // Accessibility Help
+      function showAccessibilityHelp() {
+        const helpText = `
+Accessibility Features:
+
+🎤 Voice Input:
+- Click microphone button or press Ctrl+Space
+- Say "hey hc" to activate voice input (hands-free!)
+- Speak your question clearly
+- Works best in Chrome/Edge browsers
+
+🗣️ Wake Word:
+- Say "hey hc" or "hey healthcare" to activate voice input
+- Works automatically in background
+- No need to click buttons!
+
+🔊 Voice Output:
+- Click speaker button or press Ctrl+V to toggle
+- Bot responses will be read aloud automatically
+- Press Escape to stop speaking
+- Voice commands:
+  * "enable voice output" / "turn on voice output"
+  * "disable voice output" / "turn off voice output"
+  * "stop speaking" / "stop talking"
+  * "speak aloud" / "read aloud" - Read last message
+
+⌨️ Keyboard Shortcuts:
+- Enter: Send message
+- Shift+Enter: New line
+- Ctrl+Space: Start voice input
+- Ctrl+V: Toggle voice output
+- Ctrl+E (Cmd+E on Mac): Open eye/face control
+- Escape: Stop speaking / Close eye control
+- /: Focus input field
+- ?: Show this help
+
+♿ Full keyboard navigation supported
+📱 Screen reader compatible
+🎯 High contrast mode supported
+        `;
+        alert(helpText);
+      }
+
+      const accessibilityToggle = document.getElementById('accessibilityToggle');
+      accessibilityToggle.addEventListener('click', showAccessibilityHelp);
+
+      // Load chat history from localStorage
+      function loadChatHistory() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            chatHistory = JSON.parse(saved);
+            if (chatHistory.length > 0) {
+              // Hide welcome message
+              if (welcomeMessage) {
+                welcomeMessage.remove();
+              }
+              // Restore messages
+              chatHistory.forEach((msg) => {
+                renderMessage(msg.text, msg.type, false);
+              });
+              updateHistoryCount();
+              scrollToBottom();
+            }
+          }
+        } catch (error) {
+          console.error('Error loading chat history:', error);
+          chatHistory = [];
+        }
+      }
+
+      // Save chat history to localStorage
+      function saveChatHistory() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(chatHistory));
+          updateHistoryCount();
+        } catch (error) {
+          console.error('Error saving chat history:', error);
+        }
+      }
+
+      // Update history count display
+      function updateHistoryCount() {
+        const count = chatHistory.filter((msg) => msg.type === 'user').length;
+        historyCount.textContent = count;
+      }
+
+      // Clear chat history
+      function clearChatHistory() {
+        if (confirm('Are you sure you want to clear all chat history?')) {
+          chatHistory = [];
+          localStorage.removeItem(STORAGE_KEY);
+          chatContainer.innerHTML = '';
+          // Restore welcome message
+          const welcomeHTML = `
+            <div class="welcome-message" id="welcomeMessage">
+              <div class="welcome-icon">🏥</div>
+              <div class="welcome-title">Welcome to Ad HC BOT</div>
+              <div class="welcome-text">
+                I'm here to help you understand Indian healthcare schemes, eligibility criteria, discounts, and policies.
+                <br />Ask me anything about Ayushman Bharat, CGHS, state schemes, insurance coverage, and more!
+              </div>
+              <div class="quick-actions">
+                <button class="quick-btn" onclick="askQuick('What is Ayushman Bharat Yojana?')">
+                  Ayushman Bharat
+                </button>
+                <button class="quick-btn" onclick="askQuick('Who is eligible for CGHS benefits?')">
+                  CGHS Eligibility
+                </button>
+                <button class="quick-btn" onclick="askQuick('What health benefits do senior citizens get?')">
+                  Senior Benefits
+                </button>
+                <button class="quick-btn" onclick="askQuick('How to apply for government health insurance?')">
+                  How to Apply
+                </button>
+              </div>
+            </div>
+          `;
+          chatContainer.innerHTML = welcomeHTML;
+          updateHistoryCount();
+        }
+      }
+
+      // Clear history button handler
+      clearHistoryBtn.addEventListener('click', clearChatHistory);
+
+      // Auto-resize textarea
+      messageInput.addEventListener('input', function () {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+      });
+
+      // Keyboard shortcuts
+      messageInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          if (!isLoading && this.value.trim()) {
+            chatForm.dispatchEvent(new Event('submit'));
+          }
+        }
+      });
+
+      // Scroll to bottom
+      function scrollToBottom() {
+        chatContainer.scrollTo({
+          top: chatContainer.scrollHeight,
+          behavior: 'smooth',
+        });
+      }
+
+      // Add message to chat
+      function addMessage(text, type, saveToHistory = true) {
+        const welcomeEl = document.getElementById('welcomeMessage');
+        if (welcomeEl) {
+          welcomeEl.remove();
+        }
+
+        // Save to history
+        if (saveToHistory) {
+          chatHistory.push({ text, type, timestamp: Date.now() });
+          saveChatHistory();
+        }
+
+        renderMessage(text, type, true);
+      }
+
+      // Render message to DOM
+      function renderMessage(text, type, animate = true) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${type}`;
+        if (!animate) {
+          messageDiv.style.animation = 'none';
+        }
+
+        const avatar = document.createElement('div');
+        avatar.className = 'message-avatar';
+        avatar.textContent = type === 'user' ? 'You' : 'HC';
+
+        const content = document.createElement('div');
+        content.className = 'message-content';
+        content.textContent = text;
+
+        messageDiv.appendChild(avatar);
+        messageDiv.appendChild(content);
+        chatContainer.appendChild(messageDiv);
+
+        if (animate) {
+          scrollToBottom();
+        }
+      }
+
+      // Show typing indicator
+      function showTyping() {
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'message bot';
+        typingDiv.id = 'typingIndicator';
+        typingDiv.innerHTML = `
+          <div class="message-avatar">HC</div>
+          <div class="typing-indicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+        `;
+        chatContainer.appendChild(typingDiv);
+        scrollToBottom();
+      }
+
+      // Remove typing indicator
+      function removeTyping() {
+        const typing = document.getElementById('typingIndicator');
+        if (typing) typing.remove();
+      }
+
+      // Quick action handler
+      function askQuick(question) {
+        messageInput.value = question;
+        chatForm.dispatchEvent(new Event('submit'));
+      }
+
+      // Handle form submission
+      chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const question = messageInput.value.trim();
+        if (!question || isLoading) return;
+
+        addMessage(question, 'user');
+        messageInput.value = '';
+        messageInput.style.height = 'auto';
+        messageInput.focus();
+
+        isLoading = true;
+        sendButton.disabled = true;
+        statusEl.textContent = 'Thinking...';
+        showTyping();
+
+        try {
+          const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question }),
+          });
+
+          removeTyping();
+
+          if (!response.ok) {
+            const error = await response.json().catch(() => ({}));
+            addMessage(
+              error.error || 'Sorry, I encountered an error. Please try again.',
+              'bot'
+            );
+          } else {
+            const data = await response.json();
+            const answer = data.answer || 'No response received.';
+            addMessage(answer, 'bot');
+            // Speak the answer if voice output is enabled
+            if (isVoiceOutputEnabled) {
+              setTimeout(() => speakText(answer), 500);
+            }
+            // Restart wake word after bot replies (if not already listening)
+            if (wakeWordRecognition && !isListening) {
+              setTimeout(() => {
+                // Reset flag to ensure restart works
+                if (!isWakeWordListening) {
+                  startWakeWordListening();
+                }
+              }, 1000);
+            }
+          }
+        } catch (error) {
+          removeTyping();
+          addMessage(
+            'Network error. Please check your connection and try again.',
+            'bot'
+          );
+        } finally {
+          isLoading = false;
+          sendButton.disabled = false;
+          statusEl.textContent = 'Online';
+          scrollToBottom();
+          // Ensure wake word is restarted after any response (if not already active)
+          if (wakeWordRecognition && !isListening) {
+            setTimeout(() => {
+              // Reset flag to ensure restart works
+              if (!isWakeWordListening) {
+                startWakeWordListening();
+              }
+            }, 1500);
+          }
+        }
+      });
+
+      // Load chat history on page load
+      loadChatHistory();
+
+      // Initialize accessibility features
+      initSpeechRecognition();
+
+      // Auto-start wake word listening after page load
+      // Wait for speech recognition to be fully initialized
+      function initializeWakeWord() {
+        console.log('🔍 Initializing wake word...');
+        console.log('  - Wake word recognition object:', wakeWordRecognition ? 'Exists' : 'Missing');
+        console.log('  - Speech recognition available:', ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window));
+        
+        if (!wakeWordRecognition) {
+          console.warn('⚠️ Wake word recognition not initialized, retrying...');
+          // Retry initialization
+          if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            initWakeWordRecognition();
+            // Wait a bit then try to start
+            setTimeout(() => {
+              if (wakeWordRecognition) {
+                initializeWakeWord();
+              }
+            }, 1000);
+          } else {
+            console.warn('Speech Recognition not supported in this browser');
+            updateVoiceStatus('Wake word not supported - Use microphone button', '');
+          }
+          return;
+        }
+        
+        // Check if speech recognition is available
+        if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+          console.warn('Speech Recognition not supported in this browser');
+          updateVoiceStatus('Wake word not supported in this browser', '');
+          return;
+        }
+        
+        // Try to start wake word (will request permission automatically)
+        console.log('🚀 Attempting to start wake word listening...');
+        const started = startWakeWordListening();
+        if (started) {
+          console.log('✅ Wake word "hey hc" is now active. Say "hey hc" to activate voice input.');
+          updateVoiceStatus('Wake word active - Say "hey hc"', 'listening');
+        } else {
+          console.warn('⚠️ Could not start wake word immediately, will retry...');
+          // Try again after a delay
+          setTimeout(() => {
+            const retryStarted = startWakeWordListening();
+            if (retryStarted) {
+              console.log('✅ Wake word started on retry');
+            } else {
+              console.warn('Wake word startup failed after retry - user may need to grant permission');
+              updateVoiceStatus('Click microphone button to enable wake word', '');
+            }
+          }, 2000);
+        }
+      }
+      
+      // Start wake word after page loads (with multiple retries)
+      setTimeout(() => {
+        console.log('⏰ First attempt to initialize wake word (3s delay)...');
+        initializeWakeWord();
+      }, 3000);
+      
+      // Backup attempt after longer delay
+      setTimeout(() => {
+        if (!isWakeWordListening && wakeWordRecognition) {
+          console.log('⏰ Backup attempt to initialize wake word (6s delay)...');
+          initializeWakeWord();
+        }
+      }, 6000);
+      
+      // Final attempt after user interaction (if still not started)
+      document.addEventListener('click', () => {
+        if (!isWakeWordListening && wakeWordRecognition && !isListening) {
+          setTimeout(() => {
+            console.log('👆 User interaction detected, retrying wake word...');
+            initializeWakeWord();
+          }, 1000);
+        }
+      }, { once: true });
+
+      // Focus input on load
+      messageInput.focus();
+
+      // Announce page load to screen readers
+      const announcement = document.createElement('div');
+      announcement.className = 'sr-only';
+      announcement.setAttribute('role', 'status');
+      announcement.setAttribute('aria-live', 'polite');
+      announcement.textContent = 'Ad HC BOT loaded. Use voice input, keyboard shortcuts, or type your question.';
+      document.body.appendChild(announcement);
+      setTimeout(() => announcement.remove(), 3000);
+
+      // ============================================
+      // EYE/FACE CONTROL SYSTEM
+      // ============================================
+      
+      const eyeControlBtn = document.getElementById('eyeControlBtn');
+      const eyeControlOverlay = document.getElementById('eyeControlOverlay');
+      const videoElement = document.getElementById('videoElement');
+      const faceCanvas = document.getElementById('faceCanvas');
+      const faceStatus = document.getElementById('faceStatus');
+      const startCalibrationBtn = document.getElementById('startCalibrationBtn');
+      const startEyeControlBtn = document.getElementById('startEyeControlBtn');
+      const stopEyeControlBtn = document.getElementById('stopEyeControlBtn');
+      const closeEyeControlBtn = document.getElementById('closeEyeControlBtn');
+      const virtualKeyboard = document.getElementById('virtualKeyboard');
+      const gazeIndicator = document.getElementById('gazeIndicator');
+      const calibrationInstructions = document.getElementById('calibrationInstructions');
+      const cameraPreview = document.getElementById('cameraPreview');
+      const settingsPanel = document.getElementById('settingsPanel');
+      const dwellTimeInput = document.getElementById('dwellTimeInput');
+      const sensitivityInput = document.getElementById('sensitivityInput');
+
+      let faceMesh = null;
+      let camera = null;
+      let isEyeControlActive = false;
+      let isCalibrated = false;
+      let currentStream = null;
+      let dwellTime = 2; // seconds
+      let sensitivity = 50;
+      let currentDwellKey = null;
+      let currentGazeKey = null;
+      let dwellStartTime = 0;
+      let lastBlinkTime = 0;
+      let eyeAspectRatio = 0;
+      let blinkThreshold = 0.25;
+      let consecutiveFrames = 0;
+      let blinkFrames = 3; // Frames to detect blink
+      let calibrationData = {
+        centerX: 0,
+        centerY: 0,
+        leftBound: 0,
+        rightBound: 0,
+        upBound: 0,
+        downBound: 0
+      };
+      const blinkIndicator = document.getElementById('blinkIndicator');
+
+      // Keyboard layout - Two-keyboard system (LEFT and RIGHT)
+      const keyboardLayoutLeft = [
+        ['1', '2', '3', '4', '5'],
+        ['q', 'w', 'e', 'r', 't'],
+        ['a', 's', 'd', 'f', 'g'],
+        ['z', 'x', 'c', 'v', 'b'],
+        ['?', '!', '@', '#', '$']
+      ];
+      
+      const keyboardLayoutRight = [
+        ['6', '7', '8', '9', '0'],
+        ['y', 'u', 'i', 'o', 'p'],
+        ['h', 'j', 'k', 'l', 'Backspace'],
+        ['n', 'm', ',', '.', 'Space'],
+        ['%', '&', '*', '(', ')']
+      ];
+      
+      // Flattened layouts for cycling
+      const keysSetLeft = keyboardLayoutLeft.flat();
+      const keysSetRight = keyboardLayoutRight.flat();
+      
+      // Original full layout (for backward compatibility)
+      const keyboardLayout = [
+        ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+        ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+        ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'Backspace'],
+        ['z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', 'Space'],
+        ['?', '!', '@', '#', '$', '%', '&', '*', '(', ')']
+      ];
+      
+      // Gaze-controlled keyboard mode
+      let useGazeControlledMode = false;
+      let keyboardSelected = 'left'; // 'left' or 'right'
+      let selectKeyboardMenu = true;
+      let keyboardSelectionFrames = 0;
+      let letterIndex = 0;
+      let framesActiveLetter = 0;
+      const FRAMES_PER_LETTER = 9; // Frames before moving to next letter
+      const KEYBOARD_SELECTION_FRAMES = 15; // Frames to select keyboard
+
+      // Initialize MediaPipe Face Mesh (with better error handling)
+      let faceMeshInitialized = false;
+      let faceMeshErrorCount = 0;
+      const MAX_FACE_MESH_ERRORS = 3;
+
+      function initFaceMesh() {
+        if (faceMeshInitialized) {
+          return; // Already initialized
+        }
+
+        try {
+          // Check if FaceMesh is available
+          if (typeof FaceMesh === 'undefined') {
+            console.warn('FaceMesh not loaded, using fallback detection');
+            initSimpleFaceDetection();
+            return;
+          }
+
+          faceMesh = new FaceMesh({
+            locateFile: (file) => {
+              return `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`;
+            }
+          });
+
+          faceMesh.setOptions({
+            maxNumFaces: 1,
+            refineLandmarks: false, // Disable refine to reduce errors
+            minDetectionConfidence: 0.5,
+            minTrackingConfidence: 0.5
+          });
+
+          faceMesh.onResults(onFaceResults);
+          faceMeshInitialized = true;
+          console.log('FaceMesh initialized successfully');
+        } catch (error) {
+          console.error('Error initializing Face Mesh:', error);
+          faceMeshInitialized = false;
+          // Fallback to simpler face detection
+          initSimpleFaceDetection();
+        }
+      }
+
+      // Fallback simple face detection (when MediaPipe fails)
+      function initSimpleFaceDetection() {
+        console.log('Using simple face detection fallback');
+        faceMesh = null;
+        faceMeshInitialized = false;
+        
+        // Use mouse/touch as gaze proxy
+        useMouseFallback = true;
+        
+        // Simple face detection loop
+        const detectFace = () => {
+          if (!videoElement || !faceCanvas || !isEyeControlActive) return;
+          
+          try {
+            const ctx = faceCanvas.getContext('2d');
+            if (!ctx) return;
+            
+            ctx.drawImage(videoElement, 0, 0, faceCanvas.width, faceCanvas.height);
+            
+            // Assume face is detected if video is playing
+            if (videoElement.readyState === 4 && videoElement.videoWidth > 0) {
+              faceStatus.textContent = 'Face detected! Using mouse/touch mode.';
+              faceStatus.className = 'face-status detected';
+              
+              if (isCalibrated) {
+                // Mouse/touch will handle gaze tracking
+              }
+            }
+            
+            if (isEyeControlActive) {
+              requestAnimationFrame(detectFace);
+            }
+          } catch (error) {
+            console.warn('Simple face detection error:', error);
+          }
+        };
+        
+        if (videoElement.readyState === 4) {
+          detectFace();
+        } else {
+          videoElement.addEventListener('loadeddata', detectFace);
+        }
+      }
+
+      // Handle face detection results (with error prevention)
+      let isProcessingFrame = false;
+      let consecutiveErrors = 0;
+      const MAX_CONSECUTIVE_ERRORS = 5;
+      
+      function onFaceResults(results) {
+        // Prevent concurrent processing to avoid flickering
+        if (isProcessingFrame) {
+          return;
+        }
+        
+        if (!faceCanvas || !faceCanvas.getContext) {
+          return;
+        }
+        
+        isProcessingFrame = true;
+        
+        try {
+          const ctx = faceCanvas.getContext('2d');
+          if (!ctx) {
+            isProcessingFrame = false;
+            return;
+          }
+          
+          ctx.save();
+          ctx.clearRect(0, 0, faceCanvas.width, faceCanvas.height);
+          
+          if (results && results.image) {
+            ctx.drawImage(results.image, 0, 0, faceCanvas.width, faceCanvas.height);
+          }
+
+          if (results && results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0) {
+            const landmarks = results.multiFaceLandmarks[0];
+            consecutiveErrors = 0; // Reset on success
+            
+            // Draw face mesh (optional, for debugging)
+            if (isEyeControlActive && isCalibrated) {
+              drawFaceMesh(ctx, landmarks);
+              trackGaze(landmarks);
+            } else {
+              faceStatus.textContent = 'Face detected! Ready for calibration.';
+              faceStatus.className = 'face-status detected';
+            }
+          } else {
+            faceStatus.textContent = 'No face detected. Please position your face in front of the camera.';
+            faceStatus.className = 'face-status not-detected';
+            if (isEyeControlActive) {
+              gazeIndicator.classList.remove('active');
+              resetDwell();
+            }
+          }
+
+          ctx.restore();
+        } catch (error) {
+          consecutiveErrors++;
+          
+          // Suppress MediaPipe-related errors completely
+          const errorMsg = error.message || error.toString();
+          const isMediaPipeError = errorMsg.includes('Module.arguments') || 
+                                   errorMsg.includes('arguments_') ||
+                                   errorMsg.includes('abort(');
+          
+          // If too many consecutive errors, disable MediaPipe
+          if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS || isMediaPipeError) {
+            if (isMediaPipeError && faceMeshInitialized) {
+              console.warn('MediaPipe errors detected, switching to fallback');
+              faceMeshInitialized = false;
+              faceMesh = null;
+              initSimpleFaceDetection();
+            }
+          } else if (!isMediaPipeError) {
+            console.warn('Face results processing error:', errorMsg);
+          }
+        } finally {
+          isProcessingFrame = false;
+        }
+      }
+
+      // Calculate Eye Aspect Ratio (EAR) for blink detection
+      function calculateEAR(landmarks, eyeIndices) {
+        // Vertical distances
+        const vertical1 = Math.sqrt(
+          Math.pow(landmarks[eyeIndices[1]].x - landmarks[eyeIndices[5]].x, 2) +
+          Math.pow(landmarks[eyeIndices[1]].y - landmarks[eyeIndices[5]].y, 2)
+        );
+        const vertical2 = Math.sqrt(
+          Math.pow(landmarks[eyeIndices[2]].x - landmarks[eyeIndices[4]].x, 2) +
+          Math.pow(landmarks[eyeIndices[2]].y - landmarks[eyeIndices[4]].y, 2)
+        );
+        
+        // Horizontal distance
+        const horizontal = Math.sqrt(
+          Math.pow(landmarks[eyeIndices[0]].x - landmarks[eyeIndices[3]].x, 2) +
+          Math.pow(landmarks[eyeIndices[0]].y - landmarks[eyeIndices[3]].y, 2)
+        );
+        
+        // EAR formula
+        return (vertical1 + vertical2) / (2.0 * horizontal);
+      }
+
+      // Detect blink
+      function detectBlink(landmarks) {
+        // Left eye key points: [33, 133, 157, 158, 159, 160, 161, 246]
+        // Right eye key points: [362, 263, 387, 388, 389, 390, 391, 466]
+        const leftEyeIndices = [33, 133, 157, 160, 159, 158];
+        const rightEyeIndices = [362, 263, 387, 390, 389, 388];
+        
+        const leftEAR = calculateEAR(landmarks, leftEyeIndices);
+        const rightEAR = calculateEAR(landmarks, rightEyeIndices);
+        
+        const avgEAR = (leftEAR + rightEAR) / 2.0;
+        
+        // Blink detection
+        if (avgEAR < blinkThreshold) {
+          consecutiveFrames++;
+          if (consecutiveFrames >= blinkFrames) {
+            const now = Date.now();
+            // Prevent multiple blink detections in short time (debounce)
+            if (now - lastBlinkTime > 500) {
+              lastBlinkTime = now;
+              return true;
+            }
+          }
+        } else {
+          consecutiveFrames = 0;
+        }
+        
+        return false;
+      }
+
+      // Draw face mesh landmarks
+      function drawFaceMesh(ctx, landmarks) {
+        ctx.strokeStyle = '#00FF00';
+        ctx.fillStyle = '#00FF00';
+        ctx.lineWidth = 2;
+        
+        // Draw key points for eye tracking
+        const leftEye = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246];
+        const rightEye = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398];
+        
+        // Draw left eye
+        ctx.beginPath();
+        leftEye.forEach((index, i) => {
+          const point = landmarks[index];
+          const x = point.x * faceCanvas.width;
+          const y = point.y * faceCanvas.height;
+          if (i === 0) {
+            ctx.moveTo(x, y);
+          } else {
+            ctx.lineTo(x, y);
+          }
+        });
+        ctx.closePath();
+        ctx.stroke();
+        
+        // Draw right eye
+        ctx.beginPath();
+        rightEye.forEach((index, i) => {
+          const point = landmarks[index];
+          const x = point.x * faceCanvas.width;
+          const y = point.y * faceCanvas.height;
+          if (i === 0) {
+            ctx.moveTo(x, y);
+          } else {
+            ctx.lineTo(x, y);
+          }
+        });
+        ctx.closePath();
+        ctx.stroke();
+        
+        // Draw eye centers for gaze tracking
+        const leftEyeCenter = landmarks[33];
+        const rightEyeCenter = landmarks[362];
+        const noseTip = landmarks[4];
+        
+        ctx.fillStyle = '#FF0000';
+        ctx.beginPath();
+        ctx.arc(leftEyeCenter.x * faceCanvas.width, leftEyeCenter.y * faceCanvas.height, 3, 0, 2 * Math.PI);
+        ctx.fill();
+        
+        ctx.beginPath();
+        ctx.arc(rightEyeCenter.x * faceCanvas.width, rightEyeCenter.y * faceCanvas.height, 3, 0, 2 * Math.PI);
+        ctx.fill();
+        
+        // Draw nose tip
+        ctx.fillStyle = '#00FFFF';
+        ctx.beginPath();
+        ctx.arc(noseTip.x * faceCanvas.width, noseTip.y * faceCanvas.height, 4, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+
+      // Track gaze direction (optimized to reduce buffering)
+      let lastGazeUpdate = 0;
+      const gazeUpdateInterval = 33; // Update every 33ms (~30fps) to reduce processing
+      let gazeSmoothingX = 0;
+      let gazeSmoothingY = 0;
+      const smoothingFactor = 0.6; // Smoothing factor (0-1, higher = smoother but slower)
+
+      // Calculate gaze ratio using eye position relative to face center (simplified from Python implementation)
+      function getGazeRatio(landmarks, eyeIndices) {
+        if (!landmarks || !eyeIndices || eyeIndices.length === 0) return 1.0;
+        
+        try {
+          // Get eye center point (average of eye landmarks)
+          let sumX = 0, sumY = 0;
+          eyeIndices.forEach(idx => {
+            if (landmarks[idx]) {
+              sumX += landmarks[idx].x;
+              sumY += landmarks[idx].y;
+            }
+          });
+          
+          const eyeCenterX = sumX / eyeIndices.length;
+          const noseTipX = landmarks[4] ? landmarks[4].x : 0.5;
+          
+          // Calculate gaze direction based on eye position relative to nose
+          // If eye is to the left of nose center, looking left (higher ratio)
+          // If eye is to the right of nose center, looking right (lower ratio)
+          const gazeOffset = eyeCenterX - noseTipX;
+          
+          // Convert to ratio (similar to Python implementation)
+          // Negative offset = looking left = higher ratio
+          // Positive offset = looking right = lower ratio
+          if (gazeOffset < -0.02) {
+            return 1.5; // Looking left
+          } else if (gazeOffset > 0.02) {
+            return 0.7; // Looking right
+          } else {
+            return 1.0; // Center
+          }
+        } catch (error) {
+          console.warn('Error calculating gaze ratio:', error);
+          return 1.0;
+        }
+      }
+
+      function trackGaze(landmarks) {
+        if (!isEyeControlActive || !isCalibrated) return;
+
+        const now = Date.now();
+        // Throttle gaze updates to reduce buffering
+        if (now - lastGazeUpdate < gazeUpdateInterval) {
+          return;
+        }
+        lastGazeUpdate = now;
+
+        // Detect blink
+        const blinked = detectBlink(landmarks);
+        
+        // Gaze-controlled keyboard mode (from Python implementation)
+        if (useGazeControlledMode) {
+          // Left eye indices for MediaPipe: [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246]
+          // Right eye indices: [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398]
+          const leftEyeIndices = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246];
+          const rightEyeIndices = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398];
+          
+          if (selectKeyboardMenu) {
+            // Select keyboard (LEFT or RIGHT) using gaze
+            const gazeRatioLeft = getGazeRatio(landmarks, leftEyeIndices);
+            const gazeRatioRight = getGazeRatio(landmarks, rightEyeIndices);
+            const gazeRatio = (gazeRatioLeft + gazeRatioRight) / 2;
+            
+            if (gazeRatio <= 0.9) {
+              keyboardSelected = 'right';
+              keyboardSelectionFrames++;
+              if (keyboardSelectionFrames >= KEYBOARD_SELECTION_FRAMES) {
+                selectKeyboardMenu = false;
+                framesActiveLetter = 0;
+                letterIndex = 0;
+                updateKeyboardDisplay();
+                faceStatus.textContent = 'Right keyboard selected! Keys will cycle automatically. Blink to select.';
+              }
+            } else {
+              keyboardSelected = 'left';
+              keyboardSelectionFrames++;
+              if (keyboardSelectionFrames >= KEYBOARD_SELECTION_FRAMES) {
+                selectKeyboardMenu = false;
+                framesActiveLetter = 0;
+                letterIndex = 0;
+                updateKeyboardDisplay();
+                faceStatus.textContent = 'Left keyboard selected! Keys will cycle automatically. Blink to select.';
+              }
+            }
+          } else {
+            // Keyboard selected - cycle through keys and detect blink to select
+            framesActiveLetter++;
+            
+            if (framesActiveLetter >= FRAMES_PER_LETTER) {
+              letterIndex++;
+              framesActiveLetter = 0;
+              if (letterIndex >= (keyboardSelected === 'left' ? keysSetLeft.length : keysSetRight.length)) {
+                letterIndex = 0;
+              }
+              updateKeyboardDisplay();
+            }
+            
+            // Detect blink to select current key
+            if (blinked) {
+              const currentKeys = keyboardSelected === 'left' ? keysSetLeft : keysSetRight;
+              const selectedKey = currentKeys[letterIndex];
+              
+              if (selectedKey && selectedKey !== '<' && selectedKey !== '_') {
+                if (selectedKey === 'Backspace') {
+                  messageInput.value = messageInput.value.slice(0, -1);
+                } else if (selectedKey === 'Space') {
+                  messageInput.value += ' ';
+                } else {
+                  messageInput.value += selectedKey.toLowerCase();
+                }
+                
+                // Visual feedback
+                blinkIndicator.classList.add('active');
+                setTimeout(() => {
+                  blinkIndicator.classList.remove('active');
+                }, 500);
+                
+                // Reset to keyboard selection menu
+                selectKeyboardMenu = true;
+                keyboardSelectionFrames = 0;
+                letterIndex = 0;
+                framesActiveLetter = 0;
+                updateKeyboardDisplay();
+              }
+            }
+          }
+          return; // Exit early for gaze-controlled mode
+        }
+
+        // Original gaze tracking mode (for direct gaze-to-key selection)
+        if (blinked && currentGazeKey) {
+          // Blink detected - confirm key selection
+          confirmKeyWithBlink(currentGazeKey);
+          return;
+        }
+
+        // Get eye center points
+        const leftEyeCenter = landmarks[33]; // Left eye center
+        const rightEyeCenter = landmarks[362]; // Right eye center
+        const noseTip = landmarks[4];
+        
+        // Calculate gaze direction (using eye centers and nose tip)
+        const eyeCenterX = (leftEyeCenter.x + rightEyeCenter.x) / 2;
+        const eyeCenterY = (leftEyeCenter.y + rightEyeCenter.y) / 2;
+        
+        // Calculate gaze vector (direction from face center to where looking)
+        const gazeVectorX = (eyeCenterX - noseTip.x) * 2;
+        const gazeVectorY = (eyeCenterY - noseTip.y) * 2;
+        
+        // Map to screen coordinates
+        const baseX = window.innerWidth / 2;
+        const baseY = window.innerHeight / 2;
+        const rawScreenX = baseX + (gazeVectorX * sensitivity * 10);
+        const rawScreenY = baseY + (gazeVectorY * sensitivity * 10);
+        
+        // Apply smoothing to reduce jitter and buffering
+        gazeSmoothingX = gazeSmoothingX * smoothingFactor + rawScreenX * (1 - smoothingFactor);
+        gazeSmoothingY = gazeSmoothingY * smoothingFactor + rawScreenY * (1 - smoothingFactor);
+        
+        // Clamp to screen bounds
+        const clampedX = Math.max(0, Math.min(window.innerWidth, gazeSmoothingX));
+        const clampedY = Math.max(0, Math.min(window.innerHeight, gazeSmoothingY));
+        
+        // Update gaze indicator using requestAnimationFrame for smooth rendering
+        requestAnimationFrame(() => {
+          gazeIndicator.style.left = clampedX + 'px';
+          gazeIndicator.style.top = clampedY + 'px';
+          gazeIndicator.classList.add('active');
+        });
+
+        // Check which key is being looked at and highlight it
+        highlightKeyAtGaze(clampedX, clampedY);
+      }
+
+      // Highlight key at gaze position
+      function highlightKeyAtGaze(x, y) {
+        const keys = virtualKeyboard.querySelectorAll('.virtual-key');
+        let foundKey = null;
+
+        keys.forEach(key => {
+          const rect = key.getBoundingClientRect();
+          // Remove previous highlight
+          key.classList.remove('gaze-highlighted');
+          
+          // Check if gaze is within key bounds
+          if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+            foundKey = key;
+          }
+        });
+
+        if (foundKey) {
+          // Highlight the key being looked at
+          foundKey.classList.add('gaze-highlighted');
+          currentGazeKey = foundKey;
+        } else {
+          // No key under gaze
+          if (currentGazeKey) {
+            currentGazeKey.classList.remove('gaze-highlighted');
+            currentGazeKey = null;
+          }
+        }
+      }
+
+      // Confirm key selection with blink
+      function confirmKeyWithBlink(key) {
+        // Show blink confirmation
+        blinkIndicator.classList.add('active');
+        setTimeout(() => {
+          blinkIndicator.classList.remove('active');
+        }, 500);
+
+        // Visual feedback on key
+        key.classList.remove('gaze-highlighted');
+        key.classList.add('blink-confirmed');
+        
+        setTimeout(() => {
+          key.classList.remove('blink-confirmed');
+        }, 300);
+
+        // Select the key
+        selectKey(key);
+        
+        // Reset gaze key
+        currentGazeKey = null;
+      }
+
+      // Check if gaze is on a key and handle dwell time
+      function checkKeyDwell(x, y) {
+        const keys = virtualKeyboard.querySelectorAll('.virtual-key');
+        let foundKey = null;
+
+        keys.forEach(key => {
+          const rect = key.getBoundingClientRect();
+          // Check if point is within key bounds
+          if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+            foundKey = key;
+          }
+        });
+
+        if (foundKey) {
+          if (currentDwellKey === foundKey) {
+            // Continue dwelling on same key
+            const elapsed = (Date.now() - dwellStartTime) / 1000;
+            const progress = (elapsed / dwellTime) * 100;
+            
+            // Update progress bar
+            let progressBar = foundKey.querySelector('.dwell-progress');
+            if (!progressBar) {
+              progressBar = document.createElement('div');
+              progressBar.className = 'dwell-progress';
+              foundKey.appendChild(progressBar);
+            }
+            progressBar.style.width = Math.min(progress, 100) + '%';
+            
+            // Select key if dwell time reached
+            if (elapsed >= dwellTime) {
+              selectKey(foundKey);
+              resetDwell();
+            }
+          } else {
+            // New key being looked at
+            resetDwell();
+            currentDwellKey = foundKey;
+            dwellStartTime = Date.now();
+            foundKey.classList.add('dwell-selecting');
+          }
+        } else {
+          resetDwell();
+        }
+      }
+
+      // Mouse/touch fallback for gaze tracking
+      let useMouseFallback = false;
+      document.addEventListener('mousemove', (e) => {
+        if (isEyeControlActive) {
+          if (!faceMesh || !isCalibrated) {
+            useMouseFallback = true;
+          }
+          gazeIndicator.style.left = e.clientX + 'px';
+          gazeIndicator.style.top = e.clientY + 'px';
+          gazeIndicator.classList.add('active');
+          highlightKeyAtGaze(e.clientX, e.clientY);
+        }
+      });
+
+      // Click to select (for mouse/touch fallback)
+      document.addEventListener('click', (e) => {
+        if (isEyeControlActive && useMouseFallback && currentGazeKey) {
+          confirmKeyWithBlink(currentGazeKey);
+        }
+      });
+
+      // Touch support for mobile/tablet
+      document.addEventListener('touchmove', (e) => {
+        if (isEyeControlActive && e.touches.length > 0) {
+          const touch = e.touches[0];
+          useMouseFallback = true;
+          gazeIndicator.style.left = touch.clientX + 'px';
+          gazeIndicator.style.top = touch.clientY + 'px';
+          gazeIndicator.classList.add('active');
+          highlightKeyAtGaze(touch.clientX, touch.clientY);
+        }
+      });
+
+      // Touch to select
+      document.addEventListener('touchend', (e) => {
+        if (isEyeControlActive && useMouseFallback && currentGazeKey) {
+          e.preventDefault();
+          confirmKeyWithBlink(currentGazeKey);
+        }
+      });
+
+      // Reset dwell tracking
+      function resetDwell() {
+        if (currentDwellKey) {
+          currentDwellKey.classList.remove('dwell-selecting', 'dwell-selected');
+          const progressBar = currentDwellKey.querySelector('.dwell-progress');
+          if (progressBar) progressBar.style.width = '0%';
+        }
+        currentDwellKey = null;
+        dwellStartTime = 0;
+      }
+
+      // Select a key (triggered after dwell time)
+      function selectKey(key) {
+        key.classList.add('dwell-selected');
+        setTimeout(() => {
+          key.classList.remove('dwell-selected');
+        }, 200);
+
+        const keyValue = key.dataset.key;
+        
+        if (keyValue === 'Backspace') {
+          messageInput.value = messageInput.value.slice(0, -1);
+        } else if (keyValue === 'Space') {
+          messageInput.value += ' ';
+        } else {
+          messageInput.value += keyValue;
+        }
+
+        // Auto-resize textarea
+        messageInput.style.height = 'auto';
+        messageInput.style.height = Math.min(messageInput.scrollHeight, 120) + 'px';
+
+        // Announce to screen reader
+        const announcement = document.createElement('div');
+        announcement.className = 'sr-only';
+        announcement.setAttribute('role', 'status');
+        announcement.setAttribute('aria-live', 'polite');
+        announcement.textContent = `Typed: ${keyValue === 'Space' ? 'space' : keyValue}`;
+        document.body.appendChild(announcement);
+        setTimeout(() => announcement.remove(), 1000);
+      }
+
+      // Update keyboard display for gaze-controlled mode
+      function updateKeyboardDisplay() {
+        if (!virtualKeyboard || !useGazeControlledMode) return;
+        
+        const keys = virtualKeyboard.querySelectorAll('.virtual-key');
+        const currentKeys = keyboardSelected === 'left' ? keysSetLeft : keysSetRight;
+        
+        keys.forEach((keyEl, index) => {
+          keyEl.classList.remove('active-letter');
+          if (index < currentKeys.length) {
+            const keyValue = currentKeys[index];
+            keyEl.dataset.key = keyValue;
+            keyEl.textContent = keyValue === 'Space' ? 'Space' : keyValue === 'Backspace' ? '⌫' : keyValue;
+            
+            // Highlight active letter
+            if (index === letterIndex && !selectKeyboardMenu) {
+              keyEl.classList.add('active-letter');
+            }
+          }
+        });
+      }
+
+      // Generate virtual keyboard
+      function generateVirtualKeyboard() {
+        if (!virtualKeyboard) {
+          console.error('Virtual keyboard element not found!');
+          return;
+        }
+        
+        virtualKeyboard.innerHTML = '';
+        
+        if (useGazeControlledMode && selectKeyboardMenu) {
+          // Show keyboard selection menu (LEFT/RIGHT)
+          const menuDiv = document.createElement('div');
+          menuDiv.className = 'keyboard-selection-menu';
+          menuDiv.style.cssText = 'grid-column: 1 / -1; text-align: center; padding: 20px;';
+          
+          const leftBtn = document.createElement('div');
+          leftBtn.className = 'keyboard-selection-btn';
+          leftBtn.id = 'selectLeftKeyboard';
+          leftBtn.textContent = 'LEFT KEYBOARD';
+          leftBtn.style.cssText = 'display: inline-block; padding: 20px 40px; margin: 10px; background: #333; color: white; border-radius: 8px; cursor: pointer;';
+          
+          const rightBtn = document.createElement('div');
+          rightBtn.className = 'keyboard-selection-btn';
+          rightBtn.id = 'selectRightKeyboard';
+          rightBtn.textContent = 'RIGHT KEYBOARD';
+          rightBtn.style.cssText = 'display: inline-block; padding: 20px 40px; margin: 10px; background: #333; color: white; border-radius: 8px; cursor: pointer;';
+          
+          menuDiv.appendChild(leftBtn);
+          menuDiv.appendChild(rightBtn);
+          virtualKeyboard.appendChild(menuDiv);
+          
+          faceStatus.textContent = 'Look LEFT or RIGHT to select keyboard. Keep looking for 1 second.';
+        } else if (useGazeControlledMode) {
+          // Show selected keyboard
+          const currentKeys = keyboardSelected === 'left' ? keysSetLeft : keysSetRight;
+          const layout = keyboardSelected === 'left' ? keyboardLayoutLeft : keyboardLayoutRight;
+          
+          layout.forEach(row => {
+            row.forEach(key => {
+              const keyElement = document.createElement('button');
+              keyElement.className = 'virtual-key';
+              keyElement.dataset.key = key;
+              keyElement.textContent = key === 'Space' ? 'Space' : key === 'Backspace' ? '⌫' : key;
+              keyElement.setAttribute('aria-label', `Key: ${key}`);
+              keyElement.type = 'button';
+              virtualKeyboard.appendChild(keyElement);
+            });
+          });
+          
+          updateKeyboardDisplay();
+        } else {
+          // Original full keyboard layout
+          keyboardLayout.forEach(row => {
+            row.forEach(key => {
+              const keyElement = document.createElement('button');
+              keyElement.className = 'virtual-key';
+              keyElement.dataset.key = key;
+              keyElement.textContent = key === 'Space' ? 'Space' : key === 'Backspace' ? '⌫' : key;
+              keyElement.setAttribute('aria-label', `Key: ${key}`);
+              keyElement.type = 'button'; // Prevent form submission
+              virtualKeyboard.appendChild(keyElement);
+            });
+          });
+        }
+        
+        console.log('Virtual keyboard generated with', virtualKeyboard.children.length, 'keys');
+      }
+
+      // Start calibration
+      function startCalibration() {
+        calibrationInstructions.style.display = 'none';
+        cameraPreview.style.display = 'block';
+        cameraPreview.classList.add('active');
+        settingsPanel.style.display = 'block';
+        
+        // Show keyboard preview (for testing/debugging)
+        if (virtualKeyboard.children.length > 0) {
+          virtualKeyboard.style.display = 'grid';
+          virtualKeyboard.style.visibility = 'visible';
+          virtualKeyboard.style.opacity = '0.7'; // Semi-transparent until active
+        }
+        
+        startCalibrationBtn.style.display = 'none';
+        startEyeControlBtn.style.display = 'block';
+
+        // Simple calibration - use current face position as center
+        setTimeout(() => {
+          if (videoElement.readyState === 4) {
+            // Calibration complete
+            isCalibrated = true;
+            faceStatus.textContent = 'Calibration complete! Click "Start Eye Control" to begin. Look at keys and blink to select.';
+            faceStatus.className = 'face-status detected';
+          }
+        }, 2000);
+      }
+
+      // Start eye control
+      function startEyeControl() {
+        isEyeControlActive = true;
+        
+        // Reset gaze-controlled mode state
+        selectKeyboardMenu = true;
+        keyboardSelected = 'left';
+        keyboardSelectionFrames = 0;
+        letterIndex = 0;
+        framesActiveLetter = 0;
+        
+        // Ensure keyboard is generated
+        if (!virtualKeyboard || !virtualKeyboard.innerHTML || virtualKeyboard.children.length <= 1) {
+          console.log('Generating virtual keyboard...');
+          generateVirtualKeyboard();
+        }
+        
+        // Verify keyboard was generated
+        if (virtualKeyboard.children.length <= 1) {
+          console.error('Keyboard generation failed!');
+          faceStatus.textContent = 'Error: Keyboard not generated. Please refresh and try again.';
+          faceStatus.className = 'face-status not-detected';
+          return;
+        }
+        
+        // Remove placeholder if exists
+        const placeholder = virtualKeyboard.querySelector('div[style*="grid-column"]');
+        if (placeholder && !useGazeControlledMode) {
+          placeholder.remove();
+        }
+        
+        // Show keyboard with multiple methods to ensure visibility
+        virtualKeyboard.style.display = 'grid';
+        virtualKeyboard.style.visibility = 'visible';
+        virtualKeyboard.style.opacity = '1';
+        virtualKeyboard.classList.add('show');
+        
+        startEyeControlBtn.style.display = 'none';
+        stopEyeControlBtn.style.display = 'block';
+        settingsPanel.style.display = 'none';
+        cameraPreview.classList.add('active');
+        
+        dwellTime = parseFloat(dwellTimeInput.value) || 2;
+        sensitivity = parseInt(sensitivityInput.value) || 50;
+        
+        if (useGazeControlledMode) {
+          faceStatus.textContent = 'Gaze-controlled mode: Look LEFT or RIGHT to select keyboard.';
+        } else if (useMouseFallback || !faceMesh) {
+          faceStatus.textContent = 'Mouse/Touch mode active! Move mouse/finger over keys and click to select.';
+        } else {
+          faceStatus.textContent = 'Eye control active! Look at keys (they will highlight) and BLINK to select them.';
+        }
+        faceStatus.className = 'face-status detected';
+        
+        // Reset blink detection
+        consecutiveFrames = 0;
+        lastBlinkTime = 0;
+        
+        // Force a reflow to ensure display
+        void virtualKeyboard.offsetHeight;
+        
+        // Debug log
+        console.log('✅ Virtual keyboard active');
+        console.log('   Display:', virtualKeyboard.style.display);
+        console.log('   Visibility:', virtualKeyboard.style.visibility);
+        console.log('   Keys:', virtualKeyboard.children.length);
+        console.log('   Mode:', useGazeControlledMode ? 'Gaze-Controlled' : 'Direct Gaze');
+        console.log('   Grid columns:', getComputedStyle(virtualKeyboard).gridTemplateColumns);
+      }
+
+      // Stop eye control
+      function stopEyeControl() {
+        isEyeControlActive = false;
+        virtualKeyboard.style.display = 'none';
+        virtualKeyboard.style.visibility = 'hidden';
+        virtualKeyboard.classList.remove('show');
+        startEyeControlBtn.style.display = 'block';
+        stopEyeControlBtn.style.display = 'none';
+        settingsPanel.style.display = 'block';
+        gazeIndicator.classList.remove('active');
+        resetDwell();
+        
+        faceStatus.textContent = 'Eye control stopped.';
+      }
+
+      // Close eye control
+      function closeEyeControl() {
+        eyeControlOverlay.classList.remove('active');
+        stopEyeControl();
+        stopCamera();
+        isCalibrated = false;
+      }
+
+      // Start camera
+      async function startCamera() {
+        try {
+          // Request local camera (front camera on device, not phone camera)
+          const constraints = {
+            video: {
+              width: { ideal: 320 },
+              height: { ideal: 240 },
+              facingMode: 'user', // Front camera (local device)
+              deviceId: undefined // Let browser choose the default front camera
+            }
+          };
+
+          // First, try to get list of devices to find front camera
+          let devices = [];
+          try {
+            devices = await navigator.mediaDevices.enumerateDevices();
+          } catch (e) {
+            console.warn('Could not enumerate devices:', e);
+          }
+          
+          // Find front-facing camera
+          const frontCamera = devices.find(device => 
+            device.kind === 'videoinput' && 
+            (device.label.toLowerCase().includes('front') || 
+             device.label.toLowerCase().includes('facing') ||
+             device.label.toLowerCase().includes('user'))
+          );
+          
+          // Update constraints with specific device if found
+          if (frontCamera) {
+            constraints.video.deviceId = { exact: frontCamera.deviceId };
+            console.log('Using front camera:', frontCamera.label);
+          } else {
+            // Fallback to facingMode
+            constraints.video.facingMode = 'user';
+            console.log('Using default front camera (facingMode: user)');
+          }
+          
+          const stream = await navigator.mediaDevices.getUserMedia(constraints);
+          
+          // Verify we got a video track
+          const videoTracks = stream.getVideoTracks();
+          if (videoTracks.length === 0) {
+            throw new Error('No video track available');
+          }
+          
+          console.log('Camera accessed successfully:', videoTracks[0].label);
+          
+          currentStream = stream;
+          videoElement.srcObject = stream;
+          
+          // Set playsinline for iOS/Safari compatibility (Firefox doesn't support it, but it's harmless)
+          // Set via JavaScript to avoid Firefox compatibility warning
+          try {
+            if ('playsInline' in videoElement) {
+              videoElement.playsInline = true;
+            }
+            if ('webkitPlaysinline' in videoElement) {
+              videoElement.webkitPlaysinline = true;
+            }
+          } catch (e) {
+            // Ignore if not supported
+          }
+          
+          faceCanvas.width = 320;
+          faceCanvas.height = 240;
+          
+          // Wait for video to be ready
+          videoElement.addEventListener('loadedmetadata', () => {
+            if (faceMesh) {
+              try {
+                // Throttle frame processing to reduce buffering
+                let lastFrameTime = 0;
+                const targetFPS = 20; // Process 20 frames per second (reduced from 30)
+                const frameInterval = 1000 / targetFPS;
+
+                camera = new Camera(videoElement, {
+                  onFrame: async () => {
+                    const now = Date.now();
+                    // Only process frame if enough time has passed (throttle)
+                    if (now - lastFrameTime >= frameInterval && faceMesh && videoElement.readyState === 4) {
+                      lastFrameTime = now;
+                      try {
+                        if (faceMesh && faceMeshInitialized) {
+                          await faceMesh.send({ image: videoElement });
+                          faceMeshErrorCount = 0; // Reset error count on success
+                        }
+                      } catch (error) {
+                        faceMeshErrorCount++;
+                        // Suppress MediaPipe WASM errors (known issue with CDN version)
+                        const errorMsg = error.message || error.toString();
+                        const isMediaPipeError = errorMsg.includes('Module.arguments') || 
+                                                 errorMsg.includes('arguments_') ||
+                                                 errorMsg.includes('abort(');
+                        
+                        // If too many errors, disable MediaPipe and use fallback
+                        if (faceMeshErrorCount >= MAX_FACE_MESH_ERRORS) {
+                          console.warn('Too many MediaPipe errors, switching to fallback detection');
+                          faceMeshInitialized = false;
+                          faceMesh = null;
+                          initSimpleFaceDetection();
+                          return;
+                        }
+                        
+                        // Only log non-MediaPipe errors
+                        if (!isMediaPipeError && !errorMsg.includes('aborted') && !errorMsg.includes('canceled')) {
+                          console.warn('Frame processing error:', errorMsg);
+                        }
+                      }
+                    }
+                  },
+                  width: 320,
+                  height: 240
+                });
+                camera.start();
+              } catch (error) {
+                console.error('Camera initialization error:', error);
+                initSimpleFaceDetection();
+              }
+            } else {
+              initSimpleFaceDetection();
+            }
+          });
+          
+        } catch (error) {
+          console.error('Error accessing camera:', error);
+          faceStatus.textContent = 'Error: Could not access camera. Please allow camera permissions and refresh.';
+          faceStatus.className = 'face-status not-detected';
+          alert('Camera access required for eye control. Please allow camera permissions and try again.');
+        }
+      }
+
+      // Stop camera
+      function stopCamera() {
+        if (camera) {
+          camera.stop();
+          camera = null;
+        }
+        if (currentStream) {
+          currentStream.getTracks().forEach(track => track.stop());
+          currentStream = null;
+        }
+        if (videoElement.srcObject) {
+          videoElement.srcObject = null;
+        }
+      }
+
+      // Event listeners
+      eyeControlBtn.addEventListener('click', () => {
+        eyeControlOverlay.classList.add('active');
+        
+        // Generate keyboard first
+        generateVirtualKeyboard();
+        
+        // Ensure keyboard is initially hidden but ready
+        virtualKeyboard.style.display = 'none';
+        virtualKeyboard.style.visibility = 'hidden';
+        
+        // Reset error counts
+        faceMeshErrorCount = 0;
+        faceMeshInitialized = false;
+        
+        // Initialize face mesh first, then camera
+        initFaceMesh();
+        
+        // Small delay before starting camera to let MediaPipe initialize
+        setTimeout(() => {
+          startCamera();
+        }, 500);
+        
+        console.log('Eye control overlay opened');
+      });
+
+      startCalibrationBtn.addEventListener('click', startCalibration);
+      startEyeControlBtn.addEventListener('click', startEyeControl);
+      stopEyeControlBtn.addEventListener('click', stopEyeControl);
+      closeEyeControlBtn.addEventListener('click', closeEyeControl);
+
+      // Keyboard shortcut for eye control (Ctrl+E or Cmd+E)
+      document.addEventListener('keydown', (e) => {
+        // Check for Ctrl+E (Windows/Linux) or Cmd+E (Mac)
+        // Also check that user is not typing in an input field
+        const isInputFocused = document.activeElement.tagName === 'INPUT' || 
+                               document.activeElement.tagName === 'TEXTAREA' ||
+                               document.activeElement.isContentEditable;
+        
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'e' || e.key === 'E')) {
+          // Only trigger if not typing in input field
+          if (!isInputFocused && !eyeControlOverlay.classList.contains('active')) {
+            e.preventDefault(); // Prevent default browser behavior
+            eyeControlBtn.click();
+          }
+        }
+        
+        if (e.key === 'Escape' && eyeControlOverlay.classList.contains('active')) {
+          closeEyeControl();
+        }
+      });
+
+      // Update settings
+      dwellTimeInput.addEventListener('change', (e) => {
+        dwellTime = parseFloat(e.target.value) || 2;
+      });
+
+      sensitivityInput.addEventListener('input', (e) => {
+        sensitivity = parseInt(e.target.value) || 50;
+      });
+
+      // Gaze-controlled mode toggle
+      const gazeControlledModeToggle = document.getElementById('gazeControlledModeToggle');
+      if (gazeControlledModeToggle) {
+        gazeControlledModeToggle.addEventListener('change', (e) => {
+          useGazeControlledMode = e.target.checked;
+          // Regenerate keyboard when mode changes
+          if (isEyeControlActive) {
+            generateVirtualKeyboard();
+            updateKeyboardDisplay();
+          }
+          console.log('Gaze-controlled mode:', useGazeControlledMode ? 'enabled' : 'disabled');
+        });
+      }
+    </script>
+  </body>
+</html>
